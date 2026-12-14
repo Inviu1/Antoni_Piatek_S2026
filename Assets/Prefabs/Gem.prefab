@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 3625043607559282579, guid: 19fb86013d8c24d6cb8410c0aadf30fa, type: 3}
-  m_Color: {r: 0.12650761, g: 1, b: 0.051886797, a: 1}
+  m_Color: {r: 0.155229, g: 0.05098039, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -106,7 +106,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8238012904354824e856576a33b5ba20, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gem
-  coinValue: 10
+  coinValue: 25
 --- !u!60 &4283897360032410058
 PolygonCollider2D:
   m_ObjectHideFlags: 0

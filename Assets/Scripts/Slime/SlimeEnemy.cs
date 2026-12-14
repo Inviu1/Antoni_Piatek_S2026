@@ -32,6 +32,12 @@ public class SlimeEnemy : MonoBehaviour
     public Transform rightPatrolPoint;
     public float turnBuffer = 1f;
 
+    [Header("Chase")]
+    public float chaseSpeed = 4f;
+    private float chaseDirection = 0f;
+
+
+
     // 1 = right, -1 = left
     private int patrolDirection = 1;
 
@@ -46,15 +52,15 @@ public class SlimeEnemy : MonoBehaviour
     void Update()
     {
         // Check distance to player
-        distance = Vector2.Distance(
-            transform.position,
-            player.position
-        );
+        distance = Vector2.Distance(transform.position, player.position);
 
         if (distance <= detectionRange)
         {
             playerDetected = true;
             slimeRenderer.color = alertColor;
+
+            chaseDirection = Mathf.Sign(player.position.x - transform.position.x);
+            bool canMoveTowardPlayer = (chaseDirection > 0 && transform.position.x < player.position.x) || (chaseDirection < 0 && transform.position.x > player.position.x);
 
             // Face the player
             if (player.position.x > transform.position.x && !isFacingRight)
@@ -77,6 +83,21 @@ public class SlimeEnemy : MonoBehaviour
         {
             CheckPatrolDirection();
         }
+        float leftBoundary = leftPatrolPoint.position.x;
+        float rightBoundary = rightPatrolPoint.position.x;
+
+        if(transform.position.x < leftBoundary)
+        {
+            transform.position = new Vector3(leftBoundary, transform.position.y, transform.position.z);
+       
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+        }
+        else if (transform.position.x > rightBoundary)
+        {
+            transform.position = new Vector3(rightBoundary, transform.position.y, transform.position.z);
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+        }
+
     }
 
     void Flip()
@@ -93,22 +114,15 @@ public class SlimeEnemy : MonoBehaviour
     {
         while (true)
         {
-            if (!playerDetected && IsGrounded())
+            if (IsGrounded())
             {
+                float hopDirection = playerDetected ? chaseDirection : patrolDirection;
+
                 // Reset previous horizontal momentum
-                rb.linearVelocity = new Vector2(
-                    0f,
-                    rb.linearVelocity.y
-                );
+                rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
 
                 // Hop in the current patrol direction
-                rb.AddForce(
-                    new Vector2(
-                        horizontalHopForce * patrolDirection,
-                        hopForce
-                    ),
-                    ForceMode2D.Impulse
-                );
+                rb.AddForce(new Vector2(horizontalHopForce * hopDirection, hopForce), ForceMode2D.Impulse);
             }
 
             yield return new WaitForSeconds(hopInterval);
@@ -152,11 +166,11 @@ public class SlimeEnemy : MonoBehaviour
         }
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
+    private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (collision.CompareTag("Player"))
         {
-            PlayerHealth playerHealth = collision.gameObject.GetComponent<PlayerHealth>();
+            PlayerHealth playerHealth = collision.GetComponent<PlayerHealth>();
             if (playerHealth != null)
             {
                 playerHealth.TakeDamage(1);

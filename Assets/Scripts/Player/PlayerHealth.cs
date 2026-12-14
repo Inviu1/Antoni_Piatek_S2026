@@ -12,8 +12,9 @@ public class PlayerHealth : MonoBehaviour
     public Rigidbody2D player;
     public Image Beer1;
     public Image Beer2;
-    public Sprite fullBeer;
-    public Sprite emptyBeer;
+    public Image Emptybeer1;
+    public Image Emptybeer2;
+
 
 
     void Start()
@@ -62,21 +63,10 @@ public class PlayerHealth : MonoBehaviour
     }
     public void UpdateHealthUI()
     {
-        if (currentHealth == 2)
-        {
-            Beer1.sprite = fullBeer;
-            Beer2.sprite = fullBeer;
+        Beer1.gameObject.SetActive(currentHealth >= 1);
+        Emptybeer1.gameObject.SetActive(currentHealth < 1);
 
-        }
-        else if (currentHealth == 1)
-        {
-            Beer1.sprite = fullBeer;
-            Beer2.sprite = emptyBeer;
-        }
-        else if (currentHealth == 0)
-        {
-            Beer1.sprite = emptyBeer;
-            Beer2.sprite = emptyBeer;
-        }
+        Beer2.gameObject.SetActive(currentHealth >= 2);
+        Emptybeer2.gameObject.SetActive(currentHealth < 2);
     }
 }

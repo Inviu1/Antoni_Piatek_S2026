@@ -5,34 +5,40 @@ using System.Collections;
 public class PlayerMovement : MonoBehaviour
 {
 
+    [Header("Movement Settings")]
     public float MovementSpeed = 5f;
     public Rigidbody2D rb;
     float horizontalMovement;
     private bool isFacingRight = true;
 
+    [Header("Jump Settings")]
     [SerializeField]private float jumpForce = 5f;
     public float fallMultiplier = 2.5f;
     public float normalGravity = 1f;
     public float jumpCutMultiplier = 0.5f;
     private bool jumpHeld;
-    public bool doubleJumpUnlocked = false;
     [SerializeField] private int jumpsRemaining = 1;
-
     public InputActionReference jumpAction;
     public Transform groundCheck;
     public float groundCheckRadius = 0.2f;
     public LayerMask groundLayer;
 
+    [Header("Wall Jump Settings")]
     public Transform wallCheck;
     public float wallCheckDistance = 0.2f;
     public LayerMask wallLayer;
     private bool isTouchingWall;
-    public bool wallJumpUnlocked = false;
 
+    [Header("Unlocks")]
     public UnlockNotificationUI notification;
     public int coinCount = 0;
-
+    public bool doubleJumpUnlocked = false;
+    public bool wallJumpUnlocked = false;
+    public bool canAttack = false;
     public bool dashUnlocked = false;
+    public bool hasKey = false;
+
+    [Header("Dash Settings")]
     public float dashSpeed = 15f;
     public float dashDuration = 0.2f;
     private bool isDashing = false;
@@ -40,6 +46,7 @@ public class PlayerMovement : MonoBehaviour
     public float dashCooldown = 2f;
     private bool canDash = true;
     private float originalGravity;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -144,6 +151,11 @@ public class PlayerMovement : MonoBehaviour
         {
             notification.ShowNotification("Dash Unlocked!");
             dashUnlocked = true;
+        }
+        if (coinCount >= 100 && !canAttack)
+        {
+            notification.ShowNotification("Attack Unlocked!");
+            canAttack = true;
         }
 
     }
